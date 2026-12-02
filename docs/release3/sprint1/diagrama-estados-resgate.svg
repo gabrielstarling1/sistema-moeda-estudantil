@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-size: 18px; font-weight: bold; fill: #111827; text-anchor: middle; }
+      .subtitle { font-size: 12px; fill: #4b5563; text-anchor: middle; }
+      .state-box { fill: #f9fafb; stroke: #334155; stroke-width: 1.8; rx: 12; ry: 12; }
+      .state-terminal { fill: #f1f5f9; stroke: #1e293b; stroke-width: 2; rx: 12; ry: 12; }
+      .state-confirmado { fill: #ecfdf5; stroke: #047857; stroke-width: 2; rx: 12; ry: 12; }
+      .state-cancelado { fill: #fef2f2; stroke: #b91c1c; stroke-width: 2; rx: 12; ry: 12; }
+      .state-expirado { fill: #fffbeb; stroke: #b45309; stroke-width: 2; rx: 12; ry: 12; }
+      .state-header { font-size: 13.5px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .state-sep { stroke: #cbd5e1; stroke-width: 1.2; }
+      .state-body { font-size: 11px; fill: #334155; }
+      .edge { stroke: #334155; stroke-width: 1.6; fill: none; }
+      .edge-prohibited { stroke: #b91c1c; stroke-width: 1.3; stroke-dasharray: 5,4; fill: none; }
+      .label-bg { fill: #ffffff; fill-opacity: 0.94; stroke: #e2e8f0; stroke-width: 0.9; rx: 4; ry: 4; }
+      .edge-label { font-size: 10.8px; fill: #1e293b; text-anchor: middle; }
+      .edge-label-bold { font-size: 11px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .note-box { fill: #fffde7; stroke: #a1a16b; stroke-width: 1.4; rx: 6; ry: 6; }
+      .note-title { font-size: 11.5px; font-weight: bold; fill: #422006; }
+      .note-text { font-size: 10.8px; fill: #3f3f46; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1200" height="760"/>
+
+  <!-- Título -->
+  <text class="title" x="600" y="34">Diagrama de Estados — Ciclo de Vida de ResgateVantagem (Opção 2.3)</text>
+  <text class="subtitle" x="600" y="54">Padrão GoF State + GRASP (Information Expert, Polymorphism, Protected Variations)</text>
+
+  <!-- Estado Inicial -->
+  <circle cx="95" cy="145" r="12" fill="#0f172a"/>
+
+  <!-- Seta Inicial -> Solicitado -->
+  <line class="edge" x1="107" y1="145" x2="228" y2="145" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="115" y="96" width="110" height="42"/>
+  <text class="edge-label-bold" x="170" y="112">solicitarResgate()</text>
+  <text class="edge-label" x="170" y="128">[saldo &gt;= custo]</text>
+
+  <!-- Estado: Solicitado -->
+  <g id="state-solicitado">
+    <rect class="state-box" x="235" y="90" width="275" height="115"/>
+    <text class="state-header" x="372" y="113">Solicitado</text>
+    <line class="state-sep" x1="235" y1="123" x2="510" y2="123"/>
+    <text class="state-body" x="249" y="142">entry / validarSaldo(aluno, vantagem)</text>
+    <text class="state-body" x="249" y="160">entry / debitarMoedas(aluno, custo)</text>
+    <text class="state-body" x="249" y="178">entry / definirEstado(EstadoSolicitado)</text>
+    <text class="state-body" x="249" y="195">do / gerarCodigoUnico("ME-XXXXXXXX")</text>
+  </g>
+
+  <!-- Seta Solicitado -> Aguardando Utilização -->
+  <line class="edge" x1="510" y1="145" x2="725" y2="145" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="530" y="96" width="175" height="62"/>
+  <text class="edge-label-bold" x="617" y="112">emitirCupom()</text>
+  <text class="edge-label" x="617" y="127">[código único gerado]</text>
+  <text class="edge-label" x="617" y="142">/ Cupom = EMITIDO;</text>
+  <text class="edge-label" x="617" y="154">enviarEmails(aluno, parceiro)</text>
+
+  <!-- Estado: Aguardando Utilização -->
+  <g id="state-aguardando">
+    <rect class="state-box" x="732" y="90" width="320" height="115"/>
+    <text class="state-header" x="892" y="113">AguardandoUtilizacao</text>
+    <line class="state-sep" x1="732" y1="123" x2="1052" y2="123"/>
+    <text class="state-body" x="746" y="143">entry / definirDataExpiracao(prazoValidade)</text>
+    <text class="state-body" x="746" y="162">entry / aguardarConferenciaPresencial()</text>
+    <text class="state-body" x="746" y="181">do / monitorarPrazoViaScheduler()</text>
+  </g>
+
+  <!-- Seta Solicitado -> Cancelado (falha/cancelamento imediato) -->
+  <path class="edge" d="M 372 205 L 372 475 L 548 475" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="248" y="295" width="235" height="62"/>
+  <text class="edge-label-bold" x="365" y="311">cancelar() / falhaNaEmissao()</text>
+  <text class="edge-label" x="365" y="327">[antes de emitir cupom]</text>
+  <text class="edge-label" x="365" y="343">/ creditarEstornoMoedas(aluno, valor)</text>
+
+  <!-- Seta Aguardando -> Confirmado -->
+  <path class="edge" d="M 1010 205 L 1010 430" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="910" y="268" width="255" height="66"/>
+  <text class="edge-label-bold" x="1037" y="284">confirmarUtilizacao(empresaId)</text>
+  <text class="edge-label" x="1037" y="299">[empresa == dona &amp;&amp; now() &lt;= exp]</text>
+  <text class="edge-label" x="1037" y="314">/ Cupom.utilizar() (UTILIZADO);</text>
+  <text class="edge-label" x="1037" y="328">registrarConfirmacao()</text>
+
+  <!-- Seta Aguardando -> Cancelado -->
+  <path class="edge" d="M 790 205 L 675 430" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="572" y="268" width="248" height="64"/>
+  <text class="edge-label-bold" x="696" y="284">cancelar(solicitante)</text>
+  <text class="edge-label" x="696" y="299">[antes da confirmação &amp;&amp; permitido]</text>
+  <text class="edge-label" x="696" y="314">/ Cupom.cancelar() (CANCELADO);</text>
+  <text class="edge-label" x="696" y="328">creditarEstornoMoedas(aluno, valor)</text>
+
+  <!-- Seta Aguardando -> Expirado -->
+  <path class="edge" d="M 755 205 L 470 365 L 250 430" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="105" y="220" width="220" height="62"/>
+  <text class="edge-label-bold" x="215" y="236">expirar() [Scheduler]</text>
+  <text class="edge-label" x="215" y="251">[now() &gt; dataExpiracao]</text>
+  <text class="edge-label" x="215" y="266">/ Cupom.expirar(); estornarMoedas()</text>
+
+  <!-- Estado Terminal: Expirado -->
+  <g id="state-expirado">
+    <rect class="state-expirado" x="75" y="435" width="265" height="98"/>
+    <text class="state-header" x="207" y="458">Expirado</text>
+    <line class="state-sep" x1="75" y1="468" x2="340" y2="468"/>
+    <text class="state-body" x="89" y="487">entry / marcarCupom(EXPIRADO)</text>
+    <text class="state-body" x="89" y="505">entry / aplicarPoliticaDeEstorno()</text>
+    <text class="state-body" x="89" y="523">entry / notificarExpiracao(aluno)</text>
+  </g>
+
+  <!-- Estado Terminal: Cancelado -->
+  <g id="state-cancelado">
+    <rect class="state-cancelado" x="555" y="435" width="265" height="98"/>
+    <text class="state-header" x="687" y="458">Cancelado</text>
+    <line class="state-sep" x1="555" y1="468" x2="820" y2="468"/>
+    <text class="state-body" x="569" y="487">entry / marcarCupom(CANCELADO)</text>
+    <text class="state-body" x="569" y="505">entry / devolverSaldoAoAluno()</text>
+    <text class="state-body" x="569" y="523">entry / notificarCancelamento()</text>
+  </g>
+
+  <!-- Estado Terminal: Confirmado -->
+  <g id="state-confirmado">
+    <rect class="state-confirmado" x="875" y="435" width="275" height="98"/>
+    <text class="state-header" x="1012" y="458">Confirmado</text>
+    <line class="state-sep" x1="875" y1="468" x2="1150" y2="468"/>
+    <text class="state-body" x="889" y="487">entry / marcarCupom(UTILIZADO)</text>
+    <text class="state-body" x="889" y="505">entry / registrarDataHoraConferencia()</text>
+    <text class="state-body" x="889" y="523">entry / consolidarResgateDefinitivo()</text>
+  </g>
+
+  <!-- Estados Finais (círculos duplos) -->
+  <line class="edge" x1="207" y1="533" x2="207" y2="575" marker-end="url(#arrow)"/>
+  <circle cx="207" cy="593" r="13" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="207" cy="593" r="8" fill="#0f172a"/>
+
+  <line class="edge" x1="687" y1="533" x2="687" y2="575" marker-end="url(#arrow)"/>
+  <circle cx="687" cy="593" r="13" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="687" cy="593" r="8" fill="#0f172a"/>
+
+  <line class="edge" x1="1012" y1="533" x2="1012" y2="575" marker-end="url(#arrow)"/>
+  <circle cx="1012" cy="593" r="13" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="1012" cy="593" r="8" fill="#0f172a"/>
+
+  <!-- Nota sobre Transições Proibidas -->
+  <g id="nota-regras">
+    <rect class="note-box" x="75" y="632" width="1075" height="104"/>
+    <text class="note-title" x="92" y="655">Invariantes de Máquina de Estados (implementadas nas classes EstadoConfirmado, EstadoCancelado e EstadoExpirado):</text>
+    <text class="note-text" x="92" y="675">1. Estados terminais (Confirmado, Cancelado, Expirado) não permitem retorno a Solicitado ou AguardandoUtilizacao — qualquer tentativa dispara IllegalStateException (HTTP 409).</text>
+    <text class="note-text" x="92" y="694">2. Um resgate Confirmado não pode ser cancelado nem expirado posteriormente; um resgate Expirado ou Cancelado não pode ser confirmado na conferência presencial.</text>
+    <text class="note-text" x="92" y="713">3. Rejeição na entrada (saldo insuficiente ou vantagem inativa) ocorre antes da criação do objeto ResgateVantagem, preservando consistência do banco.</text>
+  </g>
+</svg>

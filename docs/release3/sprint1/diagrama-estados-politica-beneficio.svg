@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-size: 18px; font-weight: bold; fill: #111827; text-anchor: middle; }
+      .subtitle { font-size: 12px; fill: #4b5563; text-anchor: middle; }
+      .state-box { fill: #f9fafb; stroke: #334155; stroke-width: 1.8; rx: 12; ry: 12; }
+      .state-ativa { fill: #ecfdf5; stroke: #047857; stroke-width: 2; rx: 12; ry: 12; }
+      .state-suspensa { fill: #fffbeb; stroke: #b45309; stroke-width: 2; rx: 12; ry: 12; }
+      .state-encerrada { fill: #f1f5f9; stroke: #1e293b; stroke-width: 2; rx: 12; ry: 12; }
+      .state-header { font-size: 13.5px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .state-sep { stroke: #cbd5e1; stroke-width: 1.2; }
+      .state-body { font-size: 11px; fill: #334155; }
+      .edge { stroke: #334155; stroke-width: 1.6; fill: none; }
+      .label-bg { fill: #ffffff; fill-opacity: 0.94; stroke: #e2e8f0; stroke-width: 0.9; rx: 4; ry: 4; }
+      .edge-label { font-size: 10.6px; fill: #1e293b; text-anchor: middle; }
+      .edge-label-bold { font-size: 10.8px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .note-box { fill: #fffde7; stroke: #a1a16b; stroke-width: 1.4; rx: 6; ry: 6; }
+      .note-title { font-size: 11.5px; font-weight: bold; fill: #422006; }
+      .note-text { font-size: 10.8px; fill: #3f3f46; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1200" height="760"/>
+
+  <!-- Título -->
+  <text class="title" x="600" y="34">Diagrama de Estados — Ciclo de Vida de PoliticaBeneficio (Opção 2.2)</text>
+  <text class="subtitle" x="600" y="54">Padrão GoF Strategy + GRASP (Polymorphism, Protected Variations, Information Expert)</text>
+
+  <!-- Estado Inicial -->
+  <circle cx="75" cy="145" r="12" fill="#0f172a"/>
+  <line class="edge" x1="87" y1="145" x2="225" y2="145" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="94" y="96" width="126" height="44"/>
+  <text class="edge-label-bold" x="157" y="112">criarPolitica()</text>
+  <text class="edge-label" x="157" y="126">[EMPRESA &amp;&amp; válida]</text>
+
+  <!-- Estado: Rascunho -->
+  <g id="pol-rascunho">
+    <rect class="state-box" x="232" y="88" width="285" height="114"/>
+    <text class="state-header" x="374" y="111">Rascunho</text>
+    <line class="state-sep" x1="232" y1="121" x2="517" y2="121"/>
+    <text class="state-body" x="246" y="140">entry / definirTipoPolitica(Strategy)</text>
+    <text class="state-body" x="246" y="158">entry / validarParametrosELimites()</text>
+    <text class="state-body" x="246" y="176">do / permitirEdicaoPelaEmpresa()</text>
+    <text class="state-body" x="246" y="194">exit / consolidarConfiguracaoInicial()</text>
+  </g>
+
+  <!-- Rascunho -> Ativa -->
+  <line class="edge" x1="517" y1="145" x2="735" y2="145" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="530" y="94" width="192" height="58"/>
+  <text class="edge-label-bold" x="626" y="110">ativar(empresaId)</text>
+  <text class="edge-label" x="626" y="124">[dona &amp;&amp; limites &amp;&amp; vigência]</text>
+  <text class="edge-label" x="626" y="138">/ publicarPolitica();</text>
+  <text class="edge-label" x="626" y="149">associarVantagensElegiveis()</text>
+
+  <!-- Estado: Ativa -->
+  <g id="pol-ativa">
+    <rect class="state-ativa" x="742" y="88" width="310" height="114"/>
+    <text class="state-header" x="897" y="111">Ativa</text>
+    <line class="state-sep" x1="742" y1="121" x2="1052" y2="121"/>
+    <text class="state-body" x="756" y="140">entry / disponibilizarNoCalculadoraService()</text>
+    <text class="state-body" x="756" y="158">do / calcularBeneficioEmSimulacoes()</text>
+    <text class="state-body" x="756" y="176">do / aplicarEmResgatesDeVantagem()</text>
+  </g>
+
+  <!-- Ativa -> Suspensa -->
+  <path class="edge" d="M 835 202 L 835 348" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="698" y="246" width="198" height="48"/>
+  <text class="edge-label-bold" x="797" y="262">suspender(empresaId, motivo)</text>
+  <text class="edge-label" x="797" y="276">[empresa == dona]</text>
+  <text class="edge-label" x="797" y="289">/ pausarAplicacaoEmResgates()</text>
+
+  <!-- Suspensa -> Ativa -->
+  <path class="edge" d="M 965 348 L 965 202" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="915" y="246" width="198" height="48"/>
+  <text class="edge-label-bold" x="1014" y="262">reativar(empresaId)</text>
+  <text class="edge-label" x="1014" y="276">[dona &amp;&amp; vigência válida]</text>
+  <text class="edge-label" x="1014" y="289">/ retomarAplicacaoStrategy()</text>
+
+  <!-- Estado: Suspensa -->
+  <g id="pol-suspensa">
+    <rect class="state-suspensa" x="742" y="355" width="310" height="96"/>
+    <text class="state-header" x="897" y="378">Suspensa</text>
+    <line class="state-sep" x1="742" y1="388" x2="1052" y2="388"/>
+    <text class="state-body" x="756" y="408">entry / registrarMotivoSuspensao()</text>
+    <text class="state-body" x="756" y="427">entry / usarPoliticaPadraoNosResgates()</text>
+  </g>
+
+  <!-- Rascunho -> Encerrada -->
+  <path class="edge" d="M 355 202 L 355 480 L 445 480" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="235" y="302" width="175" height="48"/>
+  <text class="edge-label-bold" x="322" y="318">descartar(empresaId)</text>
+  <text class="edge-label" x="322" y="332">[empresa == dona]</text>
+  <text class="edge-label" x="322" y="344">/ arquivarRascunho()</text>
+
+  <!-- Ativa -> Encerrada -->
+  <path class="edge" d="M 1052 145 L 1140 145 L 1140 525 L 758 525" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="1028" y="458" width="158" height="54"/>
+  <text class="edge-label-bold" x="1107" y="474">encerrar() / expirar()</text>
+  <text class="edge-label" x="1107" y="489">[dona || now() &gt; dataFim]</text>
+  <text class="edge-label" x="1107" y="503">/ finalizarPolitica()</text>
+
+  <!-- Suspensa -> Encerrada -->
+  <path class="edge" d="M 897 451 L 897 492 L 758 492" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="772" y="468" width="150" height="42"/>
+  <text class="edge-label-bold" x="847" y="483">encerrar() / expirar()</text>
+  <text class="edge-label" x="847" y="497">[dona || now() &gt; dataFim]</text>
+
+  <!-- Estado Terminal: Encerrada -->
+  <g id="pol-encerrada">
+    <rect class="state-encerrada" x="452" y="455" width="300" height="104"/>
+    <text class="state-header" x="602" y="478">Encerrada</text>
+    <line class="state-sep" x1="452" y1="488" x2="752" y2="488"/>
+    <text class="state-body" x="466" y="508">entry / congelarParametrosHistoricos()</text>
+    <text class="state-body" x="466" y="526">entry / reverterVantagensParaPadrao()</text>
+    <text class="state-body" x="466" y="544">entry / preservarAuditoriaDeResgates()</text>
+  </g>
+
+  <!-- Estado Final -->
+  <line class="edge" x1="602" y1="559" x2="602" y2="592" marker-end="url(#arrow)"/>
+  <circle cx="602" cy="608" r="13" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="602" cy="608" r="8" fill="#0f172a"/>
+
+  <!-- Nota de Invariantes -->
+  <rect class="note-box" x="75" y="638" width="1075" height="100"/>
+  <text class="note-title" x="92" y="661">Invariantes de Políticas de Benefícios e Estratégia (GoF Strategy):</text>
+  <text class="note-text" x="92" y="681">1. Apenas políticas em estado Ativa são selecionadas pelo CalculadoraBeneficioService; em Rascunho, Suspensa ou Encerrada aplica-se PoliticaPadraoStrategy.</text>
+  <text class="note-text" x="92" y="700">2. Encerrada é terminal e imutável: preserva a rastreabilidade dos cálculos aplicados em resgates anteriores, sem permitir reativação.</text>
+  <text class="note-text" x="92" y="719">3. Uma vantagem possui no máximo uma PoliticaBeneficio Ativa vigente por vez, evitando ambiguidade no cálculo do custo final em moedas.</text>
+</svg>

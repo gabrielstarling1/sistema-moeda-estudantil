@@ -1,0 +1,61 @@
+@startuml Diagrama_Estados_PoliticaBeneficio
+title Diagrama de Estados — Ciclo de Vida de PoliticaBeneficio (Opção 2.2)
+
+skinparam state {
+  BackgroundColor #F9FAFB
+  BorderColor #333333
+  FontName Arial
+  ArrowColor #333333
+}
+
+[*] --> Rascunho : criarPolitica(empresa, tipo, parametros)\n[perfil == EMPRESA && parametrosValidos]
+
+state Rascunho {
+  Rascunho : entry / definirTipoPolitica(TipoPoliticaBeneficio)
+  Rascunho : entry / validarParametrosELimites()
+  Rascunho : do / permitirEdicaoPelaEmpresa()
+}
+
+Rascunho --> Ativa : ativar(empresaId)\n[empresa == dona && limitesPermitidos\n&& vigenciaValida] / \npublicarPolitica();\nassociarVantagensElegiveis()
+
+Rascunho --> Encerrada : descartar(empresaId)\n[empresa == dona] / \narquivarRascunho()
+
+state Ativa {
+  Ativa : entry / disponibilizarParaCalculoStrategy()
+  Ativa : do / aplicarEmSimulacoesEResgates()
+}
+
+Ativa --> Suspensa : suspender(empresaId, motivo)\n[empresa == dona] / \npausarAplicacaoEmNovosResgates()
+
+Suspensa --> Ativa : reativar(empresaId)\n[empresa == dona && vigenciaValida] / \nretomarAplicacao()
+
+state Suspensa {
+  Suspensa : entry / registrarMotivoSuspensao()
+  Suspensa : entry / manterVisibilidadeAdministrativa()
+}
+
+Ativa --> Encerrada : encerrar(empresaId) / expirarVigencia()\n[empresa == dona || now() > dataFim] / \nfinalizarPolitica();\nreverterVantagensParaPoliticaPadrao()
+
+Suspensa --> Encerrada : encerrar(empresaId) / expirarVigencia()\n[empresa == dona || now() > dataFim] / \nfinalizarPolitica();\npreservarHistoricoDeResgates()
+
+state Encerrada {
+  Encerrada : entry / congelarParametrosHistoricos()
+  Encerrada : entry / impedirNovosVinculos()
+}
+
+Encerrada --> [*]
+
+note right of Encerrada
+  Estado terminal (imutável).
+  Políticas encerradas preservam o registro
+  dos descontos aplicados em resgates passados,
+  mas não podem voltar a Ativa ou Suspensa.
+end note
+
+note left of Rascunho
+  Políticas em Rascunho ou Suspensa
+  não são aplicadas pelo CalculadoraBeneficioService;
+  nessas situações aplica-se a PoliticaPadraoStrategy.
+end note
+
+@enduml

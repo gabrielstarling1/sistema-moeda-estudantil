@@ -1,0 +1,58 @@
+@startuml Diagrama_Visao_Geral_PoliticaBeneficio
+title Diagrama de Visão Geral — Políticas de Concessão de Benefícios (Opção 2.2)
+
+skinparam activity {
+  BackgroundColor #F9FAFB
+  BorderColor #333333
+  DiamondBackgroundColor #FFFDE7
+  DiamondBorderColor #9E9D6B
+  FontName Arial
+}
+
+|Empresa Parceira|
+start
+:Configura e ativa PoliticaBeneficio\n(Percentual, Fixo, Progressivo ou Especial);
+:POST /api/politicas-beneficio;
+
+|Sistema (Controller / CalculadoraBeneficio / Strategy)|
+:AuthInterceptor valida Bearer Token;
+:Controller exige perfil EMPRESA;
+if (Parâmetros e limites\npermitidos são válidos?) then (Não)
+  :Retorna HTTP 400 / 422;
+  |Empresa Parceira|
+  :Corrige parâmetros da política;
+  stop
+else (Sim)
+  |Domínio / Repositórios|
+  :Persiste PoliticaBeneficio (Ativa)\ne associa à(s) Vantagem(ns);
+endif
+
+|Aluno|
+:Consulta/simula ou solicita resgate\nGET /simular-beneficio ou POST /resgates;
+
+|Sistema (Controller / CalculadoraBeneficio / Strategy)|
+:Busca Vantagem, Aluno e PoliticaBeneficio;
+if (Existe PoliticaBeneficio\nem estado Ativa?) then (Não)
+  :Seleciona PoliticaPadraoStrategy\n(custo integral em moedas);
+else (Sim)
+  :CalculadoraBeneficioService seleciona\nPoliticaBeneficioStrategy no Map por Tipo;
+  if (Aluno atende critérios\nda política ativa?) then (Não)
+    :Aplica custo integral\ncom justificativa de inelegibilidade;
+  else (Sim)
+    :strategy.calcular(aluno, vantagem, politica)\ncalcula custo final com desconto/bônus;
+  endif
+endif
+
+|Domínio / Repositórios|
+if (Aluno possui saldo >=\ncusto final calculado?) then (Não)
+  :Lança IllegalStateException (HTTP 409);
+  |Aluno|
+  :Exibe saldo insuficiente\npara o custo calculado;
+  stop
+else (Sim)
+  :Debita custo final do Aluno;
+  :Registra ResgateVantagem com benefício aplicado;
+  stop
+endif
+
+@enduml

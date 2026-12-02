@@ -33,6 +33,9 @@ O sistema foi construído em **Java 21 + Spring Boot 3 + Spring Data JPA (Hibern
 * **[Sprint 1 — Lab04S01 (`docs/release2/sprint1/`)](docs/release2/sprint1/)**: Diagrama de Visão Geral de Interação e Diagramas de Sequência UML para todos os casos de uso do sistema.
 * **[Sprint 2 — Lab04S02 (`docs/release2/sprint2/`)](docs/release2/sprint2/)**: Diagramas de Implantação UML (Nuvem Vercel + Render, Local PostgreSQL/Docker e Local H2) e preparação completa para deploy na nuvem.
 
+### Release 3
+* **[Sprint 1 — Lab05S01 (`docs/release3/sprint1/`)](docs/release3/sprint1/)**: Seleção e modelagem completa das três funcionalidades da Release 3 — **2.3** (Controle do ciclo de vida dos resgates — GRASP + GoF **State**), **2.6** (Histórico e reversão de operações — GRASP + GoF **Command**) e **2.2** (Diferentes políticas de concessão de benefícios — GRASP + GoF **Strategy**), com justificativa arquitetural, Diagramas de Estados e Diagramas de Visão Geral.
+
 ---
 
 ## Implantação na Nuvem (Render + Vercel)

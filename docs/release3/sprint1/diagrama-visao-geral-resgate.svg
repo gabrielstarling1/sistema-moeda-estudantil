@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-size: 18px; font-weight: bold; fill: #111827; text-anchor: middle; }
+      .subtitle { font-size: 12px; fill: #4b5563; text-anchor: middle; }
+      .lane-header { fill: #e2e8f0; stroke: #475569; stroke-width: 1.4; }
+      .lane-body { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.2; }
+      .lane-title { font-size: 12.5px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .act { fill: #ffffff; stroke: #334155; stroke-width: 1.5; rx: 10; ry: 10; }
+      .act-alt { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.5; rx: 10; ry: 10; }
+      .act-err { fill: #fef2f2; stroke: #b91c1c; stroke-width: 1.5; rx: 10; ry: 10; }
+      .act-ok { fill: #ecfdf5; stroke: #047857; stroke-width: 1.5; rx: 10; ry: 10; }
+      .act-text { font-size: 11px; fill: #1e293b; text-anchor: middle; }
+      .act-bold { font-size: 11.2px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .diamond { fill: #fffde7; stroke: #a1a16b; stroke-width: 1.6; }
+      .dia-text { font-size: 10.5px; font-weight: bold; fill: #422006; text-anchor: middle; }
+      .edge { stroke: #334155; stroke-width: 1.5; fill: none; }
+      .edge-alt { stroke: #1d4ed8; stroke-width: 1.4; stroke-dasharray: 5,3; fill: none; }
+      .edge-err { stroke: #b91c1c; stroke-width: 1.4; fill: none; }
+      .label-bg { fill: #ffffff; fill-opacity: 0.94; stroke: #cbd5e1; stroke-width: 0.8; rx: 3; ry: 3; }
+      .edge-label { font-size: 10.2px; font-weight: bold; fill: #1e293b; text-anchor: middle; }
+      .sync-bar { fill: #0f172a; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1240" height="820"/>
+  <text class="title" x="620" y="32">Diagrama de Visão Geral — Controle do Ciclo de Vida dos Resgates (Opção 2.3)</text>
+  <text class="subtitle" x="620" y="52">Atividades, decisões, responsabilidades dos participantes e fluxos alternativos</text>
+
+  <!-- 4 Raias (Swimlanes) -->
+  <!-- Raia 1: Aluno (x: 30..290) -->
+  <rect class="lane-header" x="30" y="68" width="260" height="32"/>
+  <rect class="lane-body" x="30" y="100" width="260" height="695"/>
+  <text class="lane-title" x="160" y="89">Aluno (vantagens.html)</text>
+
+  <!-- Raia 2: Sistema (x: 290..720) -->
+  <rect class="lane-header" x="290" y="68" width="430" height="32"/>
+  <rect class="lane-body" x="290" y="100" width="430" height="695"/>
+  <text class="lane-title" x="505" y="89">Sistema (Controller / TransacaoService / State)</text>
+
+  <!-- Raia 3: Email / Scheduler (x: 720..970) -->
+  <rect class="lane-header" x="720" y="68" width="250" height="32"/>
+  <rect class="lane-body" x="720" y="100" width="250" height="695"/>
+  <text class="lane-title" x="845" y="89">EmailService / Scheduler</text>
+
+  <!-- Raia 4: Empresa Parceira (x: 970..1210) -->
+  <rect class="lane-header" x="970" y="68" width="240" height="32"/>
+  <rect class="lane-body" x="970" y="100" width="240" height="695"/>
+  <text class="lane-title" x="1090" y="89">Empresa Parceira (cupons.html)</text>
+
+  <!-- Início -->
+  <circle cx="160" cy="126" r="10" fill="#0f172a"/>
+  <line class="edge" x1="160" y1="136" x2="160" y2="156" marker-end="url(#arrow)"/>
+
+  <!-- Atividade 1: Aluno solicita resgate -->
+  <rect class="act" x="55" y="160" width="210" height="48"/>
+  <text class="act-bold" x="160" y="180">Seleciona vantagem e confirma</text>
+  <text class="act-text" x="160" y="196">POST /api/transacoes/resgates</text>
+
+  <!-- Seta Aluno -> Sistema -->
+  <line class="edge" x1="265" y1="184" x2="328" y2="184" marker-end="url(#arrow)"/>
+
+  <!-- Atividade 2: Autenticação e validação -->
+  <rect class="act" x="334" y="156" width="235" height="56"/>
+  <text class="act-bold" x="451" y="176">AuthInterceptor + Controller</text>
+  <text class="act-text" x="451" y="192">exigirTipo("ALUNO") e busca</text>
+  <text class="act-text" x="451" y="205">Aluno e Vantagem</text>
+
+  <line class="edge" x1="451" y1="212" x2="451" y2="235" marker-end="url(#arrow)"/>
+
+  <!-- Decisão 1: Saldo suficiente? -->
+  <polygon class="diamond" points="451,238 545,274 451,310 357,274"/>
+  <text class="dia-text" x="451" y="271">Saldo &gt;= custo</text>
+  <text class="dia-text" x="451" y="284">e vantagem ativa?</text>
+
+  <!-- Ramo Não: Erro -->
+  <line class="edge-err" x1="357" y1="274" x2="265" y2="274" marker-end="url(#arrow-red)"/>
+  <rect class="label-bg" x="295" y="256" width="38" height="16"/>
+  <text class="edge-label" x="314" y="268">Não</text>
+
+  <rect class="act-err" x="55" y="250" width="205" height="48"/>
+  <text class="act-bold" x="157" y="270">Exibe erro de saldo/regra</text>
+  <text class="act-text" x="157" y="286">HTTP 400/409 (não cria resgate)</text>
+  <line class="edge-err" x1="157" y1="298" x2="157" y2="322" marker-end="url(#arrow-red)"/>
+  <circle cx="157" cy="336" r="10" fill="none" stroke="#b91c1c" stroke-width="1.8"/>
+  <circle cx="157" cy="336" r="6" fill="#b91c1c"/>
+
+  <!-- Ramo Sim: Cria Resgate e Emite Cupom -->
+  <line class="edge" x1="451" y1="310" x2="451" y2="338" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="457" y="313" width="32" height="16"/>
+  <text class="edge-label" x="473" y="325">Sim</text>
+
+  <rect class="act" x="325" y="342" width="255" height="68"/>
+  <text class="act-bold" x="452" y="361">Debita saldo e cria ResgateVantagem</text>
+  <text class="act-text" x="452" y="377">EstadoSolicitado -&gt; gera ME-XXXXXXXX</text>
+  <text class="act-text" x="452" y="392">Transiciona para AguardandoUtilizacao</text>
+  <text class="act-text" x="452" y="404">Persiste Resgate + Cupom (EMITIDO)</text>
+
+  <!-- Fork para Emails -->
+  <line class="edge" x1="580" y1="376" x2="740" y2="376" marker-end="url(#arrow)"/>
+  <rect class="sync-bar" x="744" y="346" width="6" height="62"/>
+  <line class="edge" x1="750" y1="358" x2="775" y2="358" marker-end="url(#arrow)"/>
+  <line class="edge" x1="750" y1="394" x2="775" y2="394" marker-end="url(#arrow)"/>
+
+  <rect class="act" x="780" y="336" width="175" height="40"/>
+  <text class="act-bold" x="867" y="353">E-mail ao Aluno</text>
+  <text class="act-text" x="867" y="367">Código ME-XXXXXXXX + prazo</text>
+
+  <rect class="act" x="780" y="382" width="175" height="40"/>
+  <text class="act-bold" x="867" y="399">E-mail ao Parceiro</text>
+  <text class="act-text" x="867" y="413">Dados de conferência</text>
+
+  <!-- Decisão de Ciclo de Vida -->
+  <line class="edge" x1="452" y1="410" x2="452" y2="446" marker-end="url(#arrow)"/>
+  <polygon class="diamond" points="452,450 568,488 452,526 336,488"/>
+  <text class="dia-text" x="452" y="484">Qual evento ocorre</text>
+  <text class="dia-text" x="452" y="498">sobre o resgate?</text>
+
+  <!-- Caminho 1 (Fluxo Principal): Empresa confirma uso -->
+  <path class="edge" d="M 568 488 L 1090 488 L 1090 520" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="735" y="471" width="160" height="18"/>
+  <text class="edge-label" x="815" y="484">Uso presencial no prazo</text>
+
+  <rect class="act" x="985" y="524" width="210" height="52"/>
+  <text class="act-bold" x="1090" y="544">Informa código ME-XXXXXXXX</text>
+  <text class="act-text" x="1090" y="560">POST .../cupons/{cod}/utilizar</text>
+
+  <path class="edge" d="M 985 550 L 680 550 L 680 572" marker-end="url(#arrow)"/>
+
+  <polygon class="diamond" points="680,575 760,608 680,641 600,608"/>
+  <text class="dia-text" x="680" y="604">Empresa dona</text>
+  <text class="dia-text" x="680" y="617">e no prazo?</text>
+
+  <!-- Sub-ramo Sim -> Confirmado -->
+  <line class="edge" x1="680" y1="641" x2="680" y2="676" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="686" y="646" width="32" height="16"/>
+  <text class="edge-label" x="702" y="658">Sim</text>
+
+  <rect class="act-ok" x="565" y="680" width="225" height="56"/>
+  <text class="act-bold" x="677" y="700">EstadoConfirmado (UTILIZADO)</text>
+  <text class="act-text" x="677" y="716">Consolida resgate definitivo</text>
+  <text class="act-text" x="677" y="729">Impede cancelamento/reabertura</text>
+  <line class="edge" x1="677" y1="736" x2="677" y2="758" marker-end="url(#arrow)"/>
+  <circle cx="677" cy="772" r="10" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="677" cy="772" r="6" fill="#0f172a"/>
+
+  <!-- Sub-ramo Não -> Erro validação -->
+  <line class="edge-err" x1="760" y1="608" x2="985" y2="608" marker-end="url(#arrow-red)"/>
+  <rect class="label-bg" x="802" y="591" width="110" height="16"/>
+  <text class="edge-label" x="857" y="603">Não (rejeitado)</text>
+
+  <rect class="act-err" x="990" y="586" width="205" height="46"/>
+  <text class="act-bold" x="1092" y="605">Estado rejeita transição</text>
+  <text class="act-text" x="1092" y="620">Retorna HTTP 400 / 409</text>
+
+  <!-- Caminho 2 (Alternativo): Cancelamento antes do uso -->
+  <path class="edge-alt" d="M 336 488 L 160 488 L 160 520" marker-end="url(#arrow-blue)"/>
+  <rect class="label-bg" x="172" y="471" width="142" height="18"/>
+  <text class="edge-label" x="243" y="484">Cancelamento solicitado</text>
+
+  <rect class="act-alt" x="50" y="524" width="220" height="48"/>
+  <text class="act-bold" x="160" y="544">Solicita cancelamento</text>
+  <text class="act-text" x="160" y="560">POST .../resgates/{id}/cancelar</text>
+
+  <path class="edge-alt" d="M 160 572 L 160 680 L 315 680" marker-end="url(#arrow-blue)"/>
+
+  <rect class="act-alt" x="320" y="646" width="225" height="66"/>
+  <text class="act-bold" x="432" y="666">EstadoCancelado (CANCELADO)</text>
+  <text class="act-text" x="432" y="682">Estorna moedas ao Aluno</text>
+  <text class="act-text" x="432" y="698">Notifica aluno e parceiro</text>
+  <line class="edge-alt" x1="432" y1="712" x2="432" y2="758" marker-end="url(#arrow-blue)"/>
+  <circle cx="432" cy="772" r="10" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+  <circle cx="432" cy="772" r="6" fill="#1d4ed8"/>
+
+  <!-- Caminho 3 (Alternativo): Expiração via Scheduler -->
+  <path class="edge-alt" d="M 452 526 L 452 552 L 505 552 L 505 568" marker-end="url(#arrow-blue)"/>
+  <rect class="label-bg" x="355" y="534" width="145" height="16"/>
+  <text class="edge-label" x="427" y="546">Prazo vencido (Scheduler)</text>
+
+  <rect class="act-alt" x="320" y="572" width="245" height="58"/>
+  <text class="act-bold" x="442" y="591">ExpiracaoResgateScheduler</text>
+  <text class="act-text" x="442" y="606">EstadoExpirado (EXPIRADO)</text>
+  <text class="act-text" x="442" y="620">Estorna moedas + e-mail ao Aluno</text>
+  <line class="edge-alt" x1="320" y1="601" x2="225" y2="601" marker-end="url(#arrow-blue)"/>
+  <circle cx="211" cy="601" r="10" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+  <circle cx="211" cy="601" r="6" fill="#1d4ed8"/>
+</svg>

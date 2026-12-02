@@ -1,0 +1,77 @@
+@startuml Diagrama_Visao_Geral_ResgateVantagem
+title Diagrama de Visão Geral — Controle do Ciclo de Vida dos Resgates (Opção 2.3)
+
+skinparam activity {
+  BackgroundColor #F9FAFB
+  BorderColor #333333
+  DiamondBackgroundColor #FFFDE7
+  DiamondBorderColor #9E9D6B
+  FontName Arial
+}
+
+|Aluno|
+start
+:Seleciona vantagem e confirma resgate;
+:POST /api/transacoes/resgates;
+
+|Sistema (Controller / Service / State)|
+:AuthInterceptor valida Bearer Token;
+:TransacaoController exige perfil ALUNO;
+:TransacaoService busca Aluno e Vantagem;
+
+if (Saldo suficiente e\nvantagem disponível?) then (Não)
+  :Lança IllegalStateException / 409;
+  |Aluno|
+  :Exibe mensagem de erro\n(resgate não criado);
+  stop
+else (Sim)
+  |Sistema (Controller / Service / State)|
+  :Aluno.debitarMoedas(custo);
+  :Cria ResgateVantagem\nem EstadoSolicitado;
+  :Gera código único ME-XXXXXXXX\ne Cupom (EMITIDO);
+  :Transiciona para\nEstadoAguardandoUtilizacao;
+  :Persiste ResgateVantagem e Cupom;
+
+  |EmailService / Scheduler|
+  fork
+    :Envia e-mail com cupom ao Aluno;
+  fork again
+    :Envia e-mail de conferência\nao Parceiro;
+  end fork
+endif
+
+|Aluno / Parceiro / Scheduler|
+if (Evento do ciclo de vida) then (Empresa confere cupom no prazo)
+  |Empresa Parceira|
+  :Informa código ME-XXXXXXXX\nem cupons.html;
+  :POST /api/transacoes/cupons/{codigo}/utilizar;
+  |Sistema (Controller / Service / State)|
+  :Valida empresa dona da vantagem\ne prazo <= dataExpiracao;
+  if (Cupom válido e no prazo?) then (Não)
+    :Estado atual rejeita transição\n(400 / 409 IllegalStateException);
+    stop
+  else (Sim)
+    :EstadoAguardandoUtilizacao ->\nEstadoConfirmado (UTILIZADO);
+    :Persiste confirmação;
+    stop
+  endif
+elseif (Cancelamento solicitado antes do uso) then (Aluno ou Empresa cancela)
+  |Sistema (Controller / Service / State)|
+  :POST /api/transacoes/resgates/{id}/cancelar;
+  :EstadoAguardandoUtilizacao ->\nEstadoCancelado (CANCELADO);
+  :Estorna moedas ao Aluno;
+  |EmailService / Scheduler|
+  :Notifica cancelamento;
+  stop
+else (Prazo expirado sem utilização)
+  |EmailService / Scheduler|
+  :ExpiracaoResgateScheduler\nverifica cupons vencidos;
+  |Sistema (Controller / Service / State)|
+  :EstadoAguardandoUtilizacao ->\nEstadoExpirado (EXPIRADO);
+  :Executa política de estorno\nao Aluno;
+  |EmailService / Scheduler|
+  :Notifica expiração ao Aluno;
+  stop
+endif
+
+@enduml

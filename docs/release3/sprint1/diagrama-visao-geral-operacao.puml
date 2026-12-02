@@ -1,0 +1,71 @@
+@startuml Diagrama_Visao_Geral_Operacao
+title Diagrama de Visão Geral — Histórico e Reversão de Operações (Opção 2.6)
+
+skinparam activity {
+  BackgroundColor #F9FAFB
+  BorderColor #333333
+  DiamondBackgroundColor #FFFDE7
+  DiamondBorderColor #9E9D6B
+  FontName Arial
+}
+
+|Solicitante (Professor / Aluno)|
+start
+:Inicia envio de moedas ou resgate\n(ou solicita cancelamento / consulta);
+
+|Controller / Invoker|
+:AuthInterceptor valida Bearer Token;
+:Controller instancia Command específico\n(EnviarMoedasCommand / ResgatarVantagemCommand);
+:GerenciadorOperacoesInvoker registra\nRegistroOperacao (estado: Registrada);
+
+if (Solicitante cancelou\nantes da efetivação?) then (Sim)
+  :Valida autoria e estado Registrada;
+  :Transiciona para Cancelada;
+  |Solicitante (Professor / Aluno)|
+  :Operação cancelada sem impacto no saldo;
+  stop
+else (Não)
+  |Command / Domínio|
+  :command.validar() verifica saldo e regras;
+  if (Validação aprovada?) then (Não)
+    |Controller / Invoker|
+    :Transiciona para Rejeitada\ne registra motivo no histórico;
+    |Solicitante (Professor / Aluno)|
+    :Retorna erro 400/409 mantendo log;
+    stop
+  else (Sim)
+    |Command / Domínio|
+    :command.executar() atualiza saldos\ne cria Transacao (Transferencia / Resgate);
+    |Controller / Invoker|
+    :Atualiza RegistroOperacao para Efetivada\ne vincula transacaoOriginalId;
+  endif
+endif
+
+|Solicitante / Administrador|
+if (Ação posterior sobre o histórico) then (Consultar histórico)
+  |Controller / Invoker|
+  :GET /api/operacoes\n(filtra por perfil e período);
+  :Retorna histórico com status,\ncorrelatos e compensações;
+  stop
+else (Executar estorno administrativo)
+  |Administrador / Auditoria|
+  :Solicita/analisa estorno\nPOST /api/operacoes/{id}/estornar;
+  |Controller / Invoker|
+  :Exige perfil ADMINISTRADOR\ne estado Efetivada / EstornoSolicitado;
+  :Instancia EstornoOperacaoCommand;
+  |Command / Domínio|
+  if (Regras de negócio e saldo\npermitem compensação?) then (Não)
+    |Controller / Invoker|
+    :Recusa estorno e mantém\nRegistroOperacao Efetivada;
+    stop
+  else (Sim)
+    |Command / Domínio|
+    :Gera OperacaoCompensatoria\n(vinculada a transacaoOriginalId);
+    :Executa débito/crédito inverso nos saldos;
+    |Controller / Invoker|
+    :Atualiza RegistroOperacao para Estornada\npreservando a transação original;
+    stop
+  endif
+endif
+
+@enduml

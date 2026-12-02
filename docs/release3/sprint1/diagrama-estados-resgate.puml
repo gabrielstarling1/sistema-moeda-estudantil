@@ -1,0 +1,66 @@
+@startuml Diagrama_Estados_ResgateVantagem
+title Diagrama de Estados — Ciclo de Vida de ResgateVantagem (Opção 2.3)
+
+skinparam state {
+  BackgroundColor #F9FAFB
+  BorderColor #333333
+  FontName Arial
+  ArrowColor #333333
+}
+
+[*] --> Solicitado : solicitarResgate(aluno, vantagem)\n[saldo >= custo e vantagem ativa]
+
+state Solicitado {
+  Solicitado : entry / validarSaldo(aluno, vantagem)
+  Solicitado : entry / debitarMoedas(aluno, custo)
+  Solicitado : entry / instanciarResgate(EstadoSolicitado)
+}
+
+Solicitado --> AguardandoUtilizacao : emitirCupom()\n[código único ME-XXXXXXXX gerado] / \nCupom.status = EMITIDO;\ndefinirDataExpiracao(prazo);\nenviarCupomAluno();\nenviarConferenciaParceiro()
+
+Solicitado --> Cancelado : cancelar()\n[falha na emissão ou cancelamento imediato] / \nregistrarMotivo();\ncreditarEstornoMoedas(aluno, valor)
+
+state AguardandoUtilizacao as "Aguardando Utilização" {
+  AguardandoUtilizacao : entry / aguardarConferencia(prazoValidade)
+  AguardandoUtilizacao : do / monitorarPrazoExpiracao()
+}
+
+AguardandoUtilizacao --> Confirmado : confirmarUtilizacao(empresaId)\n[empresa == vantagem.empresa e\nnow() <= expiracao] / \nCupom.utilizar() (UTILIZADO);\nregistrarConfirmacao()
+
+AguardandoUtilizacao --> Cancelado : cancelar(solicitante)\n[antes da confirmação e dentro da política] / \nCupom.cancelar() (CANCELADO);\ncreditarEstornoMoedas(aluno, valor);\nnotificarCancelamento()
+
+AguardandoUtilizacao --> Expirado : expirar()\n[now() > dataExpiracao] / \nCupom.expirar() (EXPIRADO);\ncreditarEstornoMoedas(aluno, valor);\nnotificarExpiracao(aluno)
+
+state Confirmado {
+  Confirmado : entry / consolidarResgateDefinitivo()
+}
+
+state Cancelado {
+  Cancelado : entry / encerrarComEstorno()
+}
+
+state Expirado {
+  Expirado : entry / encerrarPorDecursoDePrazo()
+}
+
+Confirmado --> [*]
+Cancelado --> [*]
+Expirado --> [*]
+
+note right of Confirmado
+  Estado terminal (imutável).
+  Transições proibidas:
+  - Confirmado -> Solicitado
+  - Confirmado -> AguardandoUtilizacao
+  - Confirmado -> Cancelado
+  - Confirmado -> Expirado
+  Lança IllegalStateException via EstadoConfirmado.
+end note
+
+note left of Cancelado
+  Cancelado e Expirado também são
+  estados terminais: não permitem
+  reabertura ou confirmação posterior.
+end note
+
+@enduml

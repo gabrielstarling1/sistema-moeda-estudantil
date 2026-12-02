@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 840" width="1240" height="840" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-size: 18px; font-weight: bold; fill: #111827; text-anchor: middle; }
+      .subtitle { font-size: 12px; fill: #4b5563; text-anchor: middle; }
+      .lane-header { fill: #e2e8f0; stroke: #475569; stroke-width: 1.4; }
+      .lane-body { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.2; }
+      .lane-title { font-size: 12.2px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .act { fill: #ffffff; stroke: #334155; stroke-width: 1.5; rx: 10; ry: 10; }
+      .act-alt { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.5; rx: 10; ry: 10; }
+      .act-err { fill: #fef2f2; stroke: #b91c1c; stroke-width: 1.5; rx: 10; ry: 10; }
+      .act-ok { fill: #ecfdf5; stroke: #047857; stroke-width: 1.5; rx: 10; ry: 10; }
+      .act-text { font-size: 11px; fill: #1e293b; text-anchor: middle; }
+      .act-bold { font-size: 11.2px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .diamond { fill: #fffde7; stroke: #a1a16b; stroke-width: 1.6; }
+      .dia-text { font-size: 10.5px; font-weight: bold; fill: #422006; text-anchor: middle; }
+      .edge { stroke: #334155; stroke-width: 1.5; fill: none; }
+      .edge-alt { stroke: #1d4ed8; stroke-width: 1.4; stroke-dasharray: 5,3; fill: none; }
+      .edge-err { stroke: #b91c1c; stroke-width: 1.4; fill: none; }
+      .label-bg { fill: #ffffff; fill-opacity: 0.94; stroke: #cbd5e1; stroke-width: 0.8; rx: 3; ry: 3; }
+      .edge-label { font-size: 10.2px; font-weight: bold; fill: #1e293b; text-anchor: middle; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1240" height="840"/>
+  <text class="title" x="620" y="32">Diagrama de Visão Geral — Histórico e Reversão de Operações (Opção 2.6)</text>
+  <text class="subtitle" x="620" y="52">Padrão GoF Command + Auditoria Imutável + Estorno Compensatório</text>
+
+  <!-- 4 Raias -->
+  <!-- Raia 1: Solicitante (x: 25..285) -->
+  <rect class="lane-header" x="25" y="68" width="260" height="32"/>
+  <rect class="lane-body" x="25" y="100" width="260" height="715"/>
+  <text class="lane-title" x="155" y="89">Solicitante (Professor / Aluno)</text>
+
+  <!-- Raia 2: Controller / Invoker (x: 285..615) -->
+  <rect class="lane-header" x="285" y="68" width="330" height="32"/>
+  <rect class="lane-body" x="285" y="100" width="330" height="715"/>
+  <text class="lane-title" x="450" y="89">Controller / GerenciadorOperacoesInvoker</text>
+
+  <!-- Raia 3: Command / Domínio (x: 615..925) -->
+  <rect class="lane-header" x="615" y="68" width="310" height="32"/>
+  <rect class="lane-body" x="615" y="100" width="310" height="715"/>
+  <text class="lane-title" x="770" y="89">Command / Domínio / Repositórios</text>
+
+  <!-- Raia 4: Administrador (x: 925..1215) -->
+  <rect class="lane-header" x="925" y="68" width="290" height="32"/>
+  <rect class="lane-body" x="925" y="100" width="290" height="715"/>
+  <text class="lane-title" x="1070" y="89">Administrador / Auditoria</text>
+
+  <!-- Início -->
+  <circle cx="155" cy="124" r="10" fill="#0f172a"/>
+  <line class="edge" x1="155" y1="134" x2="155" y2="152" marker-end="url(#arrow)"/>
+
+  <rect class="act" x="48" y="156" width="214" height="52"/>
+  <text class="act-bold" x="155" y="176">Solicita envio ou resgate</text>
+  <text class="act-text" x="155" y="192">POST /transferencias ou /resgates</text>
+
+  <line class="edge" x1="262" y1="182" x2="314" y2="182" marker-end="url(#arrow)"/>
+
+  <!-- Controller instancia Command e registra -->
+  <rect class="act" x="320" y="150" width="260" height="64"/>
+  <text class="act-bold" x="450" y="170">Instancia OperacaoMoedaCommand</text>
+  <text class="act-text" x="450" y="186">Invoker grava RegistroOperacao</text>
+  <text class="act-text" x="450" y="201">(estado inicial: Registrada)</text>
+
+  <line class="edge" x1="450" y1="214" x2="450" y2="238" marker-end="url(#arrow)"/>
+
+  <!-- Decisão 1: Cancelamento antes da efetivação? -->
+  <polygon class="diamond" points="450,242 548,278 450,314 352,278"/>
+  <text class="dia-text" x="450" y="274">Cancelada antes</text>
+  <text class="dia-text" x="450" y="287">da efetivação?</text>
+
+  <!-- Ramo Sim: Cancelada -->
+  <line class="edge-alt" x1="352" y1="278" x2="262" y2="278" marker-end="url(#arrow-blue)"/>
+  <rect class="label-bg" x="292" y="261" width="32" height="16"/>
+  <text class="edge-label" x="308" y="273">Sim</text>
+
+  <rect class="act-alt" x="48" y="252" width="210" height="52"/>
+  <text class="act-bold" x="153" y="272">RegistroOperacao = Cancelada</text>
+  <text class="act-text" x="153" y="288">Sem impacto financeiro nos saldos</text>
+  <line class="edge-alt" x1="153" y1="304" x2="153" y2="328" marker-end="url(#arrow-blue)"/>
+  <circle cx="153" cy="342" r="10" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+  <circle cx="153" cy="342" r="6" fill="#1d4ed8"/>
+
+  <!-- Ramo Não: Validar Command -->
+  <path class="edge" d="M 548 278 L 770 278 L 770 296" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="572" y="261" width="34" height="16"/>
+  <text class="edge-label" x="589" y="273">Não</text>
+
+  <polygon class="diamond" points="770,300 865,336 770,372 675,336"/>
+  <text class="dia-text" x="770" y="332">command.validar()</text>
+  <text class="dia-text" x="770" y="346">aprovado?</text>
+
+  <!-- Validação Não -> Rejeitada -->
+  <line class="edge-err" x1="675" y1="336" x2="578" y2="336" marker-end="url(#arrow-red)"/>
+  <rect class="label-bg" x="622" y="319" width="34" height="16"/>
+  <text class="edge-label" x="639" y="331">Não</text>
+
+  <rect class="act-err" x="325" y="314" width="248" height="48"/>
+  <text class="act-bold" x="449" y="334">RegistroOperacao = Rejeitada</text>
+  <text class="act-text" x="449" y="350">Grava motivo + retorna HTTP 400/409</text>
+  <line class="edge-err" x1="325" y1="338" x2="225" y2="338" marker-end="url(#arrow-red)"/>
+  <circle cx="211" cy="338" r="10" fill="none" stroke="#b91c1c" stroke-width="1.8"/>
+  <circle cx="211" cy="338" r="6" fill="#b91c1c"/>
+
+  <!-- Validação Sim -> Executar Command -->
+  <line class="edge" x1="770" y1="372" x2="770" y2="396" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="776" y="375" width="32" height="16"/>
+  <text class="edge-label" x="792" y="387">Sim</text>
+
+  <rect class="act-ok" x="640" y="400" width="260" height="58"/>
+  <text class="act-bold" x="770" y="419">command.executar()</text>
+  <text class="act-text" x="770" y="435">Atualiza saldos + salva Transacao</text>
+  <text class="act-text" x="770" y="449">Invoker marca Efetivada (originalId)</text>
+
+  <!-- Decisão posterior: Consulta ou Estorno -->
+  <path class="edge" d="M 640 429 L 450 429 L 450 462" marker-end="url(#arrow)"/>
+  <polygon class="diamond" points="450,466 564,504 450,542 336,504"/>
+  <text class="dia-text" x="450" y="500">Ação sobre o</text>
+  <text class="dia-text" x="450" y="514">histórico?</text>
+
+  <!-- Ramo Consulta de histórico -->
+  <line class="edge-alt" x1="336" y1="504" x2="262" y2="504" marker-end="url(#arrow-blue)"/>
+  <rect class="label-bg" x="275" y="486" width="58" height="16"/>
+  <text class="edge-label" x="304" y="498">Consultar</text>
+
+  <rect class="act-alt" x="42" y="476" width="215" height="56"/>
+  <text class="act-bold" x="149" y="495">GET /api/operacoes</text>
+  <text class="act-text" x="149" y="511">Filtra por perfil, período e status</text>
+  <text class="act-text" x="149" y="524">Exibe original + compensações</text>
+  <line class="edge-alt" x1="149" y1="532" x2="149" y2="564" marker-end="url(#arrow-blue)"/>
+  <circle cx="149" cy="578" r="10" fill="none" stroke="#1d4ed8" stroke-width="1.8"/>
+  <circle cx="149" cy="578" r="6" fill="#1d4ed8"/>
+
+  <!-- Ramo Estorno administrativo -->
+  <path class="edge" d="M 564 504 L 1070 504 L 1070 532" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="720" y="486" width="165" height="18"/>
+  <text class="edge-label" x="802" y="499">Estorno administrativo</text>
+
+  <rect class="act" x="950" y="536" width="240" height="54"/>
+  <text class="act-bold" x="1070" y="556">Analisa e solicita estorno</text>
+  <text class="act-text" x="1070" y="572">POST /api/operacoes/{id}/estornar</text>
+  <text class="act-text" x="1070" y="584">(exige perfil ADMINISTRADOR)</text>
+
+  <path class="edge" d="M 950 563 L 580 563" marker-end="url(#arrow)"/>
+
+  <rect class="act" x="320" y="538" width="256" height="50"/>
+  <text class="act-bold" x="448" y="558">Instancia EstornoOperacaoCommand</text>
+  <text class="act-text" x="448" y="574">Marca EstornoSolicitado e delega</text>
+
+  <path class="edge" d="M 576 588 L 576 626 L 675 626" marker-end="url(#arrow)"/>
+
+  <!-- Decisão Estorno permitido? -->
+  <polygon class="diamond" points="770,590 865,626 770,662 675,626"/>
+  <text class="dia-text" x="770" y="622">Regras e saldo</text>
+  <text class="dia-text" x="770" y="635">permitem estorno?</text>
+
+  <!-- Estorno Não -> Recusado -->
+  <line class="edge-err" x1="865" y1="626" x2="950" y2="626" marker-end="url(#arrow-red)"/>
+  <rect class="label-bg" x="890" y="609" width="34" height="16"/>
+  <text class="edge-label" x="907" y="621">Não</text>
+
+  <rect class="act-err" x="955" y="602" width="235" height="50"/>
+  <text class="act-bold" x="1072" y="622">Estorno recusado (HTTP 409)</text>
+  <text class="act-text" x="1072" y="638">RegistroOperacao volta a Efetivada</text>
+  <line class="edge-err" x1="1072" y1="652" x2="1072" y2="682" marker-end="url(#arrow-red)"/>
+  <circle cx="1072" cy="696" r="10" fill="none" stroke="#b91c1c" stroke-width="1.8"/>
+  <circle cx="1072" cy="696" r="6" fill="#b91c1c"/>
+
+  <!-- Estorno Sim -> OperacaoCompensatoria -->
+  <line class="edge" x1="770" y1="662" x2="770" y2="692" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="776" y="667" width="32" height="16"/>
+  <text class="edge-label" x="792" y="679">Sim</text>
+
+  <rect class="act-ok" x="635" y="696" width="270" height="68"/>
+  <text class="act-bold" x="770" y="715">Cria OperacaoCompensatoria</text>
+  <text class="act-text" x="770" y="731">Aponta para transacaoOriginalId (não apaga)</text>
+  <text class="act-text" x="770" y="746">Ajusta saldos inversos e marca Estornada</text>
+  <line class="edge" x1="770" y1="764" x2="770" y2="784" marker-end="url(#arrow)"/>
+  <circle cx="770" cy="798" r="10" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="770" cy="798" r="6" fill="#0f172a"/>
+</svg>

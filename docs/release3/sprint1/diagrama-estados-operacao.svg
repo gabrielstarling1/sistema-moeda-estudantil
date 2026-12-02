@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-size: 18px; font-weight: bold; fill: #111827; text-anchor: middle; }
+      .subtitle { font-size: 12px; fill: #4b5563; text-anchor: middle; }
+      .state-box { fill: #f9fafb; stroke: #334155; stroke-width: 1.8; rx: 12; ry: 12; }
+      .state-efetivada { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 2; rx: 12; ry: 12; }
+      .state-estorno-sol { fill: #fffbeb; stroke: #b45309; stroke-width: 2; rx: 12; ry: 12; }
+      .state-estornada { fill: #ecfdf5; stroke: #047857; stroke-width: 2; rx: 12; ry: 12; }
+      .state-err { fill: #fef2f2; stroke: #b91c1c; stroke-width: 2; rx: 12; ry: 12; }
+      .state-header { font-size: 13.5px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .state-sep { stroke: #cbd5e1; stroke-width: 1.2; }
+      .state-body { font-size: 11px; fill: #334155; }
+      .edge { stroke: #334155; stroke-width: 1.6; fill: none; }
+      .label-bg { fill: #ffffff; fill-opacity: 0.94; stroke: #e2e8f0; stroke-width: 0.9; rx: 4; ry: 4; }
+      .edge-label { font-size: 10.6px; fill: #1e293b; text-anchor: middle; }
+      .edge-label-bold { font-size: 10.8px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+      .note-box { fill: #fffde7; stroke: #a1a16b; stroke-width: 1.4; rx: 6; ry: 6; }
+      .note-title { font-size: 11.5px; font-weight: bold; fill: #422006; }
+      .note-text { font-size: 10.8px; fill: #3f3f46; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1200" height="780"/>
+  <text class="title" x="600" y="34">Diagrama de Estados — Ciclo de Vida de RegistroOperacao (Opção 2.6)</text>
+  <text class="subtitle" x="600" y="54">Padrão GoF Command + GRASP (Pure Fabrication, Indirection, Information Expert, Polymorphism)</text>
+
+  <!-- Estado Inicial -->
+  <circle cx="80" cy="145" r="12" fill="#0f172a"/>
+  <line class="edge" x1="92" y1="145" x2="232" y2="145" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="102" y="102" width="122" height="36"/>
+  <text class="edge-label-bold" x="163" y="117">registrar(Command)</text>
+  <text class="edge-label" x="163" y="131">[usuário autenticado]</text>
+
+  <!-- Estado: Registrada -->
+  <g id="op-registrada">
+    <rect class="state-box" x="238" y="88" width="280" height="114"/>
+    <text class="state-header" x="378" y="111">Registrada</text>
+    <line class="state-sep" x1="238" y1="121" x2="518" y2="121"/>
+    <text class="state-body" x="252" y="140">entry / gerarProtocoloUnico()</text>
+    <text class="state-body" x="252" y="158">entry / gravarPayloadAuditoria()</text>
+    <text class="state-body" x="252" y="176">entry / vincularSolicitante(id, perfil)</text>
+    <text class="state-body" x="252" y="194">do / aguardarValidacaoOuCancelamento()</text>
+  </g>
+
+  <!-- Registrada -> Rejeitada -->
+  <path class="edge" d="M 290 202 L 160 350" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="88" y="246" width="188" height="48"/>
+  <text class="edge-label-bold" x="182" y="262">validar()</text>
+  <text class="edge-label" x="182" y="276">[saldo insuficiente / regra violada]</text>
+  <text class="edge-label" x="182" y="289">/ registrarMotivoRejeicao()</text>
+
+  <!-- Registrada -> Cancelada -->
+  <path class="edge" d="M 378 202 L 378 350" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="288" y="246" width="184" height="48"/>
+  <text class="edge-label-bold" x="380" y="262">solicitarCancelamento()</text>
+  <text class="edge-label" x="380" y="276">[não efetivada &amp;&amp; autor]</text>
+  <text class="edge-label" x="380" y="289">/ encerrarSemEfeitoFinanceiro()</text>
+
+  <!-- Registrada -> Efetivada -->
+  <line class="edge" x1="518" y1="145" x2="735" y2="145" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="538" y="102" width="178" height="58"/>
+  <text class="edge-label-bold" x="627" y="117">executar()</text>
+  <text class="edge-label" x="627" y="131">[pré-condições válidas]</text>
+  <text class="edge-label" x="627" y="145">/ command.executar();</text>
+  <text class="edge-label" x="627" y="156">persistirTransacaoOriginal()</text>
+
+  <!-- Estado: Efetivada -->
+  <g id="op-efetivada">
+    <rect class="state-efetivada" x="742" y="88" width="320" height="114"/>
+    <text class="state-header" x="902" y="111">Efetivada</text>
+    <line class="state-sep" x1="742" y1="121" x2="1062" y2="121"/>
+    <text class="state-body" x="756" y="140">entry / vincularTransacaoOriginal(id)</text>
+    <text class="state-body" x="756" y="158">entry / registrarTimestampEfetivacao()</text>
+    <text class="state-body" x="756" y="176">entry / refletirNoExtratoEHistorico()</text>
+  </g>
+
+  <!-- Efetivada -> EstornoSolicitado -->
+  <path class="edge" d="M 835 202 L 835 348" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="692" y="246" width="215" height="52"/>
+  <text class="edge-label-bold" x="799" y="262">solicitarEstorno(motivo)</text>
+  <text class="edge-label" x="799" y="276">[elegível à revisão administrativa]</text>
+  <text class="edge-label" x="799" y="290">/ registrarJustificativa()</text>
+
+  <!-- EstornoSolicitado -> Efetivada (recusa) -->
+  <path class="edge" d="M 970 348 L 970 202" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="915" y="246" width="215" height="52"/>
+  <text class="edge-label-bold" x="1022" y="262">recusarEstorno(adminId, motivo)</text>
+  <text class="edge-label" x="1022" y="276">[regra impede reversão]</text>
+  <text class="edge-label" x="1022" y="290">/ manterOperacaoEfetivada()</text>
+
+  <!-- Estado: Rejeitada -->
+  <g id="op-rejeitada">
+    <rect class="state-err" x="45" y="355" width="225" height="92"/>
+    <text class="state-header" x="157" y="378">Rejeitada</text>
+    <line class="state-sep" x1="45" y1="388" x2="270" y2="388"/>
+    <text class="state-body" x="59" y="408">entry / manterLogDeFalha()</text>
+    <text class="state-body" x="59" y="427">entry / semAlteracaoDeSaldo()</text>
+  </g>
+
+  <!-- Estado: Cancelada -->
+  <g id="op-cancelada">
+    <rect class="state-err" x="305" y="355" width="235" height="92"/>
+    <text class="state-header" x="422" y="378">Cancelada</text>
+    <line class="state-sep" x1="305" y1="388" x2="540" y2="388"/>
+    <text class="state-body" x="319" y="408">entry / registrarCancelamento()</text>
+    <text class="state-body" x="319" y="427">entry / encerrarSemEfeitoFinanceiro()</text>
+  </g>
+
+  <!-- Estado: EstornoSolicitado -->
+  <g id="op-estorno-sol">
+    <rect class="state-estorno-sol" x="742" y="355" width="320" height="92"/>
+    <text class="state-header" x="902" y="378">EstornoSolicitado</text>
+    <line class="state-sep" x1="742" y1="388" x2="1062" y2="388"/>
+    <text class="state-body" x="756" y="408">entry / registrarPedidoDeEstorno()</text>
+    <text class="state-body" x="756" y="427">entry / aguardarDecisao(ADMINISTRADOR)</text>
+  </g>
+
+  <!-- EstornoSolicitado -> Estornada -->
+  <line class="edge" x1="902" y1="447" x2="902" y2="522" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="745" y="458" width="315" height="52"/>
+  <text class="edge-label-bold" x="902" y="473">aprovarEstorno(adminId)</text>
+  <text class="edge-label" x="902" y="488">[perfil == ADMINISTRADOR &amp;&amp; saldo permite]</text>
+  <text class="edge-label" x="902" y="502">/ criarOperacaoCompensatoria(originalId); ajustarSaldos()</text>
+
+  <!-- Estado: Estornada -->
+  <g id="op-estornada">
+    <rect class="state-estornada" x="720" y="528" width="365" height="95"/>
+    <text class="state-header" x="902" y="551">Estornada</text>
+    <line class="state-sep" x1="720" y1="561" x2="1085" y2="561"/>
+    <text class="state-body" x="734" y="581">entry / preservarTransacaoOriginal(imutavel)</text>
+    <text class="state-body" x="734" y="599">entry / vincularOperacaoCompensatoria(id)</text>
+    <text class="state-body" x="734" y="616">entry / exibirAmbasNoExtratoEHistorico()</text>
+  </g>
+
+  <!-- Estados finais -->
+  <line class="edge" x1="157" y1="447" x2="157" y2="555" marker-end="url(#arrow)"/>
+  <circle cx="157" cy="573" r="13" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="157" cy="573" r="8" fill="#0f172a"/>
+
+  <line class="edge" x1="422" y1="447" x2="422" y2="555" marker-end="url(#arrow)"/>
+  <circle cx="422" cy="573" r="13" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="422" cy="573" r="8" fill="#0f172a"/>
+
+  <line class="edge" x1="1085" y1="575" x2="1135" y2="575" marker-end="url(#arrow)"/>
+  <circle cx="1152" cy="575" r="13" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="1152" cy="575" r="8" fill="#0f172a"/>
+
+  <!-- Nota de Imutabilidade -->
+  <rect class="note-box" x="45" y="650" width="1120" height="106"/>
+  <text class="note-title" x="62" y="673">Invariantes de Auditoria e Reversão (Padrão Command + Trilha Imutável):</text>
+  <text class="note-text" x="62" y="693">1. A transação original em "transacoes" nunca é removida (DELETE proibido): o estorno gera uma nova OperacaoCompensatoria vinculada por transacao_original_id.</text>
+  <text class="note-text" x="62" y="712">2. O cancelamento só é aceito enquanto RegistroOperacao estiver em Registrada (antes da efetivação financeira); após Efetivada, apenas estorno administrativo é permitido.</text>
+  <text class="note-text" x="62" y="731">3. Rejeitada, Cancelada e Estornada são estados terminais; não permitem reexecução nem segundo estorno da mesma operação.</text>
+</svg>

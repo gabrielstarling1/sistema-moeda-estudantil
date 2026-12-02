@@ -1,0 +1,66 @@
+@startuml Diagrama_Estados_RegistroOperacao
+title Diagrama de Estados — Ciclo de Vida de RegistroOperacao (Opção 2.6)
+
+skinparam state {
+  BackgroundColor #F9FAFB
+  BorderColor #333333
+  FontName Arial
+  ArrowColor #333333
+}
+
+[*] --> Registrada : registrar(OperacaoMoedaCommand)\n[solicitante autenticado]
+
+state Registrada {
+  Registrada : entry / gerarProtocoloUnico()
+  Registrada : entry / gravarPayloadAuditoria()
+  Registrada : entry / vincularSolicitante(id, perfil)
+}
+
+Registrada --> Rejeitada : validar()\n[saldo insuficiente, dados inválidos\nou regra violada] / \nregistrarMotivoRejeicao()
+
+Registrada --> Cancelada : solicitarCancelamento(solicitante)\n[operação ainda não efetivada e\nsolicitante == autor] / \nregistrarMotivoCancelamento()
+
+Registrada --> Efetivada : executar()\n[pré-condições válidas] / \ncommand.executar();\npersistirTransacaoOriginal();\nregistrarTimestampEfetivacao()
+
+state Efetivada {
+  Efetivada : entry / disponibilizarNoHistorico()
+  Efetivada : entry / refletirNoExtrato()
+}
+
+Efetivada --> EstornoSolicitado : solicitarEstorno(motivo)\n[prazo ou regra permite revisão] / \nregistrarJustificativa();\naguardarAprovacaoAdmin()
+
+state EstornoSolicitado as "Estorno Solicitado" {
+  EstornoSolicitado : entry / notificarAdministrador()
+}
+
+EstornoSolicitado --> Estornada : aprovarEstorno(adminId)\n[perfil == ADMINISTRADOR e\nsaldo destinatário permite] / \ncriarOperacaoCompensatoria();\najustarSaldos();\nvincularOperacaoOriginal(idOriginal)
+
+EstornoSolicitado --> Efetivada : recusarEstorno(adminId, motivo)\n[regra impede estorno] / \nregistrarRecusaDeEstorno()
+
+state Rejeitada {
+  Rejeitada : entry / manterLogDeFalha()
+}
+
+state Cancelada {
+  Cancelada : entry / encerrarSemEfeitoFinanceiro()
+}
+
+state Estornada {
+  Estornada : entry / preservarHistoricoOriginal()
+  Estornada : entry / exibirOperacaoCompensatoriaNoExtrato()
+}
+
+Rejeitada --> [*]
+Cancelada --> [*]
+Estornada --> [*]
+
+note right of Estornada
+  Imutabilidade contábil:
+  A transação original NUNCA é apagada.
+  O estorno cria uma OperacaoCompensatoria
+  apontando para transacaoOriginalId.
+  Estados Rejeitada, Cancelada e Estornada
+  são terminais.
+end note
+
+@enduml
